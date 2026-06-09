@@ -1133,7 +1133,10 @@ def build_count_rows(players):
 
 @app.route("/", methods=["GET"])
 def index():
-    has_saved_creds = bool(os.environ.get("GC_EMAIL") and os.environ.get("GC_PASSWORD"))
+    has_saved_creds = bool(
+        os.environ.get("GC_EMAIL") and
+        (os.environ.get("GC_PASSWORD") or os.environ.get("GC_REFRESH_TOKEN"))
+    )
     return render_template("index.html", has_saved_creds=has_saved_creds)
 
 
@@ -1144,7 +1147,8 @@ def report():
     email    = request.form.get("email",    "").strip() or os.environ.get("GC_EMAIL",    "")
     password = request.form.get("password", "").strip() or os.environ.get("GC_PASSWORD", "")
 
-    if not all([team_url, email, password]):
+    server_mode = bool(os.environ.get("GC_REFRESH_TOKEN"))
+    if not team_url or not email or (not password and not server_mode):
         return render_template("index.html", error="All fields are required.",
                                has_saved_creds=bool(os.environ.get("GC_EMAIL")))
 
