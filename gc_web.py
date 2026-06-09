@@ -247,7 +247,8 @@ def get_token(email, password):
                 print("  [auth] token refreshed", flush=True)
                 return result["access_token"], device_id
         except Exception as e:
-            print(f"  [auth] refresh failed ({e}), falling back to browser...", flush=True)
+            resp_text = getattr(getattr(e, 'response', None), 'text', '')
+            print(f"  [auth] refresh failed: {e} | response: {resp_text[:300]}", flush=True)
 
     # 3. Full Playwright login (browser opens briefly)
     access_token, device_id, refresh_token, refresh_expires = _playwright_login(email, password)
