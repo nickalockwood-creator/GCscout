@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ team_name }} — GC Scout</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f0e8;
+      color: #1a2a1a;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: #1a4a2a;
+      border-bottom: 1px solid #c8b88a;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .header-left h1 { color: #fff; font-size: 1.3rem; font-weight: 700; }
+    .header-left p  { color: #a8d5b5; font-size: 0.8rem; margin-top: 2px; }
+    .header-right { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      text-decoration: none;
+      transition: background 0.15s;
+      border: none;
+    }
+    .btn-primary   { background: #1a4a2a; color: #fff; }
+    .btn-primary:hover { background: #143d22; }
+    .btn-ghost  { background: #f5f0e8; color: #1a4a2a; border: 1px solid #c8b88a; }
+    .btn-ghost:hover { background: #ede8dc; color: #1a4a2a; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0;
+      padding: 1.25rem 2rem 0;
+      border-bottom: 1px solid #c8b88a;
+      background: #f5f0e8;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .tabs-left { display: flex; gap: 0; }
+    .tab-legend {
+      text-align: right;
+      padding-bottom: 0.55rem;
+      padding-left: 1.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      border-left: 1px solid #c8b88a;
+      font-size: 0.7rem;
+      color: #4a6b4a;
+      line-height: 1.65;
+      white-space: nowrap;
+    }
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #4a6b4a;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1.1rem;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab:hover  { color: #1a4a2a; }
+    .tab.active { color: #1a4a2a; border-bottom-color: #1a4a2a; }
+
+    /* Content */
+    .content { padding: 1.5rem 2rem 3rem; overflow-x: auto; background: #f5f0e8; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Table — sticky first column */
+    .tbl-wrap { overflow-x: auto; position: relative; }
+    table {
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 100%;
+      white-space: nowrap;
+    }
+    thead th {
+      background: #1a4a2a;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0.75rem;
+      text-align: right;
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+    }
+    thead th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #1a4a2a;
+    }
+    thead th:hover { color: #c8b88a; }
+    thead th.sort-asc::after  { content: " ▲"; font-size: 0.65rem; }
+    thead th.sort-desc::after { content: " ▼"; font-size: 0.65rem; }
+
+    tbody tr { border-bottom: 1px solid #c8b88a; }
+    tbody tr:hover td { background: #f0ece0; }
+    tbody td {
+      color: #1a2a1a;
+      padding: 0.5rem 0.75rem;
+      text-align: right;
+      background: #ffffff;
+    }
+    tbody td:first-child {
+      text-align: left;
+      font-weight: 500;
+      color: #1a2a1a;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #ffffff;
+    }
+    tbody tr:hover td:first-child { background: #f0ece0; }
+
+    /* Totals row */
+    tr.totals td {
+      background: #e8f0e8;
+      border-top: 2px solid #c8b88a;
+      color: #1a2a1a;
+      font-weight: 700;
+    }
+    tr.totals td:first-child {
+      background: #e8f0e8;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    /* Rate stat highlights */
+    td.hi-good { color: #15803d; }
+    td.hi-bad  { color: #dc2626; }
+
+    /* Player tags */
+    .tags { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; flex-wrap: wrap; }
+    .tag {
+      border-radius: 3px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .tag-danger  { background: rgba(239,68,68,0.18);  color: #dc2626; border: 1px solid rgba(239,68,68,0.3); }
+    .tag-warning { background: rgba(251,146,60,0.18); color: #c2410c; border: 1px solid rgba(251,146,60,0.3); }
+    .tag-info    { background: rgba(26,74,42,0.15);   color: #1a4a2a; border: 1px solid rgba(26,74,42,0.3); }
+
+    /* Scouting widgets */
+    .widgets {
+      display: flex;
+      gap: 1.25rem;
+      padding: 1.25rem 2rem;
+      flex-wrap: wrap;
+      background: #f0ece0;
+      border-bottom: 1px solid #c8b88a;
+    }
+    .widget {
+      background: #ffffff;
+      border: 1px solid #c8b88a;
+      border-radius: 10px;
+      flex: 1;
+      min-width: 260px;
+      overflow: hidden;
+    }
+    .widget-header {
+      align-items: center;
+      background: #1a4a2a;
+      border-bottom: 1px solid #c8b88a;
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+    }
+    .widget-header h3 {
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .widget-icon { font-size: 1rem; }
+    .player-card {
+      align-items: center;
+      border-bottom: 1px solid #e8e0d0;
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+    }
+    .player-card:last-child { border-bottom: none; }
+    .player-rank {
+      color: #5a7a5a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 1.2rem;
+      text-align: center;
+    }
+    .player-rank.gold   { color: #f59e0b; }
+    .player-rank.silver { color: #94a3b8; }
+    .player-rank.bronze { color: #b45309; }
+    .player-info { flex: 1; min-width: 0; }
+    .player-name {
+      color: #1a2a1a;
+      font-size: 0.875rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .player-sub {
+      color: #5a7a5a;
+      font-size: 0.75rem;
+      margin-top: 1px;
+    }
+    .player-stat {
+      text-align: right;
+    }
+    .player-stat-val {
+      color: #1a2a1a;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .player-stat-lbl {
+      color: #5a7a5a;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-good { color: #15803d; }
+    .stat-warn { color: #c2410c; }
+
+    /* Defensive player cards */
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      padding: 1.5rem 2rem;
+    }
+    @media (max-width: 900px) {
+      .def-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .def-grid { grid-template-columns: 1fr; }
+    }
+
+    .def-card {
+      background: #ffffff;
+      border: 1px solid #c8b88a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .def-card-header {
+      background: #1a4a2a;
+      color: #fff;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .def-card-name { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .def-card-slashline { font-size: 0.72rem; color: #a8d5b5; letter-spacing: 0.01em; white-space: nowrap; flex: 1; text-align: center; }
+    .def-card-ab { font-size: 0.72rem; color: #a8d5b5; white-space: nowrap; }
+
+    .def-card-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 0.45rem 0.85rem;
+      border-bottom: 1px solid #e8e0d0;
+      row-gap: 0.1rem;
+      column-gap: 0.25rem;
+    }
+    .def-stat-val { font-size: 0.9rem; font-weight: 700; color: #1a2a1a; line-height: 1.2; }
+    .def-stat-lbl { font-size: 0.58rem; text-transform: uppercase; color: #6a8a6a; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+
+    /* Direction + OF depth side-by-side */
+    .def-mid-row {
+      display: flex;
+      border-bottom: 1px solid #e8e0d0;
+      min-height: 90px;
+    }
+    .def-dir {
+      flex: 1;
+      padding: 0.5rem 0.75rem 0.5rem 0.85rem;
+      border-right: 1px solid #e8e0d0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .def-dir-label { font-size: 0.58rem; text-transform: uppercase; color: #6a8a6a; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+    .def-shift {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding-top: 0.3rem;
+    }
+
+    .def-depth {
+      flex: 1;
+      padding: 0.5rem 0.85rem 0.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .def-depth-label { font-size: 0.58rem; text-transform: uppercase; color: #6a8a6a; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.45rem; }
+    .def-depth-lines { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+    .def-depth-line {
+      height: 7px;
+      border-radius: 3.5px;
+      background: #d0c8b8;
+      position: relative;
+    }
+    .def-depth-line.active { background: #1a4a2a; }
+    .def-depth-line .depth-lbl {
+      position: absolute;
+      right: -38px;
+      top: -3px;
+      font-size: 0.58rem;
+      color: #1a4a2a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .def-spray { padding: 0.4rem 0.5rem; border-bottom: 1px solid #e8e0d0; display: flex; justify-content: center; }
+
+    /* Tags + chips combined at bottom */
+    .def-footer { padding: 0.45rem 0.85rem; display: flex; gap: 4px; flex-wrap: wrap; min-height: 30px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>&#9918; {{ team_name }}</h1>
+    <p>{{ game_count }} completed game{{ 's' if game_count != 1 else '' }}
+      {% if has_plays %} &middot; includes advanced plays data{% endif %}
+    </p>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-ghost" onclick="downloadCSV()">&#8595; Download CSV</button>
+    <a href="/" class="btn btn-primary">&#8592; New Report</a>
+  </div>
+</div>
+
+<!-- Scouting Widgets -->
+{% if top_hitters or top_pitchers %}
+<div class="widgets">
+
+  {% if top_contact %}
+  <div class="widget">
+    <div class="widget-header">
+      <span class="widget-icon">🎯</span>
+      <h3>Contact Hitters</h3>
+    </div>
+    {% for h in top_contact %}
+    {% set rank_class = ['gold','silver','bronze'][loop.index0] %}
+    <div class="player-card">
+      <div class="player-rank {{ rank_class }}">#{{ loop.index }}</div>
+      <div class="player-info">
+        <div class="player-name">{{ h.name }}</div>
+        <div class="player-sub">
+          AVG {{ h.avg }} &nbsp;·&nbsp; OBP {{ h.obp }} &nbsp;·&nbsp; K% {{ h.k_pct }}
+          {% if h.qab_pct != '—' %}&nbsp;·&nbsp; QAB {{ h.qab_pct }}{% endif %}
+        </div>
+      </div>
+      <div class="player-stat">
+        <div class="player-stat-val stat-good">{{ h.obp }}</div>
+        <div class="player-stat-lbl">OBP</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if top_hitters %}
+  <div class="widget">
+    <div class="widget-header">
+      <span class="widget-icon">⚡</span>
+      <h3>Dangerous Hitters</h3>
+    </div>
+    {% for h in top_hitters %}
+    {% set rank_class = ['gold','silver','bronze'][loop.index0] %}
+    <div class="player-card">
+      <div class="player-rank {{ rank_class }}">#{{ loop.index }}</div>
+      <div class="player-info">
+        <div class="player-name">{{ h.name }}</div>
+        <div class="player-sub">
+          AVG {{ h.avg }} &nbsp;·&nbsp; K% <span class="{{ 'stat-good' if h.k_pct < '20.0%' else 'stat-warn' }}">{{ h.k_pct }}</span>
+          {% if h.avg_00 != '-' %}&nbsp;·&nbsp; 0-0: {{ h.avg_00 }}{% endif %}
+        </div>
+      </div>
+      <div class="player-stat">
+        <div class="player-stat-val stat-warn">{{ h.ops }}</div>
+        <div class="player-stat-lbl">OPS</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if top_consistent_p %}
+  <div class="widget">
+    <div class="widget-header">
+      <span class="widget-icon">🎖️</span>
+      <h3>Consistent Pitchers</h3>
+    </div>
+    {% for p in top_consistent_p %}
+    {% set rank_class = ['gold','silver','bronze'][loop.index0] %}
+    <div class="player-card">
+      <div class="player-rank {{ rank_class }}">#{{ loop.index }}</div>
+      <div class="player-info">
+        <div class="player-name">{{ p.name }}</div>
+        <div class="player-sub">
+          {{ p.ip }} IP &nbsp;·&nbsp; K/BB {{ p.k_bb }} &nbsp;·&nbsp; Strk% {{ p.strk }}
+        </div>
+      </div>
+      <div class="player-stat">
+        <div class="player-stat-val stat-good">{{ p.p_out }}</div>
+        <div class="player-stat-lbl">P/Out</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if top_pitchers %}
+  <div class="widget">
+    <div class="widget-header">
+      <span class="widget-icon">💪</span>
+      <h3>Dominant Pitchers</h3>
+    </div>
+    {% for p in top_pitchers %}
+    {% set rank_class = ['gold','silver','bronze'][loop.index0] %}
+    <div class="player-card">
+      <div class="player-rank {{ rank_class }}">#{{ loop.index }}</div>
+      <div class="player-info">
+        <div class="player-name">{{ p.name }}</div>
+        <div class="player-sub">
+          {{ p.ip }} IP &nbsp;·&nbsp; K/BB {{ p.k_bb }} &nbsp;·&nbsp; {{ p.so }}K / {{ p.bb }}BB
+        </div>
+      </div>
+      <div class="player-stat">
+        <div class="player-stat-val stat-good">{{ p.whip }}</div>
+        <div class="player-stat-lbl">WHIP</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endif %}
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tabs-left">
+    <button class="tab active" onclick="switchTab('batting', this)">Batting</button>
+    <button class="tab" onclick="switchTab('pitching', this)">Pitching</button>
+    {% if count %}
+    <button class="tab" onclick="switchTab('count', this)">Count AVG</button>
+    {% endif %}
+    <button class="tab" onclick="switchTab('gamelog', this)">Game Log</button>
+    <button class="tab" onclick="switchTab('defense', this)">Defensive Game Plan</button>
+  </div>
+  <div class="tab-legend">
+    <div>⚡ Power Hitter &nbsp;·&nbsp; 🎯 Contact Hitter &nbsp;·&nbsp; 🎖️ Consistent Pitcher &nbsp;·&nbsp; 💪 Dominant Pitcher</div>
+    <div>👻 Nightmare on Bases &nbsp;·&nbsp; K-Target = High K% &nbsp;·&nbsp; 1P Swinger &nbsp;·&nbsp; ← Left Side &nbsp;·&nbsp; → Right Side</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- BATTING -->
+  <div class="section active" id="sec-batting">
+
+    <!-- Basic batting -->
+    <div class="tbl-wrap">
+      <table id="tbl-batting">
+        <thead>
+          <tr>
+            {% for col in batting_base_cols %}
+            <th onclick="sortTable('tbl-batting', {{ loop.index0 }}, this)"
+                title="{{ STAT_TIPS[col] if col in STAT_TIPS else '' }}">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in batting %}
+          <tr {% if row.Name == 'TEAM TOTALS' %}class="totals"{% endif %}>
+            {% for col in batting_base_cols %}
+              {% if col == 'Name' %}
+              <td>
+                {% if row[col] != 'TEAM TOTALS' %}
+                <span class="player-link" onclick="openPlayerPopup('{{ row[col]|replace("'","\\'")|replace('"','\\"') }}')">{{ row[col] }}</span>
+                {% else %}{{ row[col] }}{% endif %}
+                {% if row[col] in player_tags %}
+                <span class="tags">
+                  {% for tag in player_tags[row[col]] %}
+                  <span class="tag tag-{{ tag.type }}">{{ tag.label }}</span>
+                  {% endfor %}
+                </span>
+                {% endif %}
+              </td>
+              {% else %}
+              <td>{{ row[col] if row[col] is not none else '-' }}</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Advanced batting (plays data) -->
+    {% if batting_adv_cols %}
+    <div style="margin-top:2rem">
+      <div style="color:#1a4a2a; font-size:0.72rem; font-weight:700; letter-spacing:0.08em;
+                  text-transform:uppercase; padding:0 0 0.6rem 0">Advanced Batting</div>
+      <div class="tbl-wrap">
+        <table id="tbl-batting-adv">
+          <thead>
+            <tr>
+              {% for col in batting_adv_cols %}
+              <th onclick="sortTable('tbl-batting-adv', {{ loop.index0 }}, this)"
+                  title="{{ STAT_TIPS[col] if col in STAT_TIPS else '' }}">{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in batting %}
+            <tr {% if row.Name == 'TEAM TOTALS' %}class="totals"{% endif %}>
+              {% for col in batting_adv_cols %}
+                {% if col == 'Name' %}
+                <td>
+                  {% if row[col] != 'TEAM TOTALS' %}
+                  <span class="player-link" onclick="openPlayerPopup('{{ row[col]|replace("'","\\'")|replace('"','\\"') }}')">{{ row[col] }}</span>
+                  {% else %}{{ row[col] }}{% endif %}
+                  {% if row[col] in player_tags %}
+                  <span class="tags">
+                    {% for tag in player_tags[row[col]] %}
+                    <span class="tag tag-{{ tag.type }}">{{ tag.label }}</span>
+                    {% endfor %}
+                  </span>
+                  {% endif %}
+                </td>
+                {% elif col == 'Direction' %}
+                <td class="dir-cell"
+                    data-sort="{{ (row.get('Right%','0%') or '0%').replace('%','') }}"
+                    data-l="{{ row.get('Left%','—') }}"
+                    data-c="{{ row.get('Center%','—') }}"
+                    data-r="{{ row.get('Right%','—') }}"
+                    style="padding:0.35rem 0.6rem;min-width:110px"></td>
+                {% else %}
+                <td>{{ row[col] if row[col] is not none else '-' }}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- PITCHING -->
+  <div class="section" id="sec-pitching">
+    {% if pitching %}
+    <div class="tbl-wrap">
+      <table id="tbl-pitching">
+        <thead>
+          <tr>
+            {% for col in pitching_cols %}
+            <th onclick="sortTable('tbl-pitching', {{ loop.index0 }}, this)"
+                title="{{ STAT_TIPS[col] if col in STAT_TIPS else '' }}">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in pitching %}
+          <tr {% if row.Name == 'TEAM TOTALS' %}class="totals"{% endif %}>
+            {% for col in pitching_cols %}
+              {% if col == 'Name' %}
+              <td>
+                {% if row[col] != 'TEAM TOTALS' %}
+                <span class="player-link" onclick="openPitcherPopup('{{ row[col]|replace("'","\\'")|replace('"','\\"') }}')">{{ row[col] }}</span>
+                {% else %}{{ row[col] }}{% endif %}
+                {% if row[col] in player_tags %}
+                <span class="tags">
+                  {% for tag in player_tags[row[col]] %}
+                  <span class="tag tag-{{ tag.type }}">{{ tag.label }}</span>
+                  {% endfor %}
+                </span>
+                {% endif %}
+              </td>
+              {% else %}
+              <td>{{ row[col] if row[col] is not none else '-' }}</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color:#5a7a5a; padding:2rem 0;">No pitching data found.</p>
+    {% endif %}
+
+    {% if pitching_adv %}
+    <div style="margin-top:2rem">
+      <div style="color:#1a4a2a; font-size:0.72rem; font-weight:700; letter-spacing:0.08em;
+                  text-transform:uppercase; padding:0 0 0.6rem 0">Advanced Pitching</div>
+      <div class="tbl-wrap">
+        <table id="tbl-pitching-adv">
+          <thead>
+            <tr>
+              {% for col in pitching_adv_cols %}
+              <th onclick="sortTable('tbl-pitching-adv', {{ loop.index0 }}, this)"
+                  title="{{ STAT_TIPS[col] if col in STAT_TIPS else '' }}">{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in pitching_adv %}
+            <tr {% if row.Name == 'TEAM TOTALS' %}class="totals"{% endif %}>
+              {% for col in pitching_adv_cols %}
+                {% if col == 'Name' %}
+                <td>
+                  {% if row[col] != 'TEAM TOTALS' %}
+                  <span class="player-link" onclick="openPitcherPopup('{{ row[col]|replace("'","\\'")|replace('"','\\"') }}')">{{ row[col] }}</span>
+                  {% else %}{{ row[col] }}{% endif %}
+                  {% if row[col] in player_tags %}
+                  <span class="tags">
+                    {% for tag in player_tags[row[col]] %}
+                    <span class="tag tag-{{ tag.type }}">{{ tag.label }}</span>
+                    {% endfor %}
+                  </span>
+                  {% endif %}
+                </td>
+                {% else %}
+                <td>{{ row[col] if row[col] is not none else '-' }}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- COUNT AVG -->
+  {% if count %}
+  <div class="section" id="sec-count">
+    <div class="tbl-wrap">
+      <table id="tbl-count">
+        <thead>
+          <tr>
+            {% for col in count_cols %}
+            <th onclick="sortTable('tbl-count', {{ loop.index0 }}, this)">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in count %}
+          <tr {% if row.Name == 'TEAM TOTALS' %}class="totals"{% endif %}>
+            {% for col in count_cols %}
+              {% if col == 'Name' %}
+              <td>
+                {% if row[col] != 'TEAM TOTALS' %}
+                <span class="player-link" onclick="openPlayerPopup('{{ row[col]|replace("'","\\'")|replace('"','\\"') }}')">{{ row[col] }}</span>
+                {% else %}{{ row[col] }}{% endif %}
+              </td>
+              {% else %}
+              <td>{{ row[col] if row[col] is defined else '-' }}</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- GAME LOG -->
+  <div class="section" id="sec-gamelog">
+    {% if game_log %}
+    <div class="tbl-wrap">
+      <table id="tbl-gamelog">
+        <thead>
+          <tr>
+            <th style="text-align:left">Date</th>
+            <th style="text-align:left">H/A</th>
+            <th style="text-align:left">Opponent</th>
+            <th>Score</th>
+            <th>W/L</th>
+            <th title="At bats">AB</th>
+            <th title="Runs">R</th>
+            <th title="Hits">H</th>
+            <th title="Doubles">2B</th>
+            <th title="Triples">3B</th>
+            <th title="Home runs">HR</th>
+            <th title="Walks">BB</th>
+            <th title="Strikeouts">K</th>
+            <th title="Runs batted in">RBI</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in game_log %}
+          <tr style="cursor:pointer" onclick="openDrawer({{ loop.index0 }})">
+            <td style="text-align:left">{{ g.date }}</td>
+            <td style="text-align:left; color:#5a7a5a">{{ g.ha }}</td>
+            <td style="text-align:left">{{ g.opponent }}</td>
+            <td>{{ g.score if g.score else '—' }}</td>
+            <td style="font-weight:700; color:{{ '#15803d' if g.wl == 'W' else ('#dc2626' if g.wl == 'L' else '#5a7a5a') }}">
+              {{ g.wl if g.wl else '—' }}
+            </td>
+            {% for stat in ['AB','R','H','2B','3B','HR','BB','K','RBI'] %}
+            <td>{{ g.team_stats.get(stat, '—') if g.team_stats else '—' }}</td>
+            {% endfor %}
+            <td style="color:#1a4a2a; font-size:0.8rem">Box ›</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color:#5a7a5a; padding:2rem 0;">No game log data available.</p>
+    {% endif %}
+  </div>
+
+  <!-- DEFENSIVE GAME PLAN -->
+  <div class="section" id="sec-defense">
+    {% if defensive_plan %}
+    <div class="def-grid">
+      {% for row in defensive_plan %}
+      <div class="def-card">
+
+        <!-- Header: Name · AVG/OBP/SLG · AB -->
+        <div class="def-card-header">
+          <span class="def-card-name">{{ row.name }}</span>
+          <span class="def-card-slashline" id="dcs-slash-{{ loop.index }}">—</span>
+          <span class="def-card-ab">{{ row.ab }} AB</span>
+        </div>
+
+        <!-- Stats: 2 rows × 3 cols -->
+        <div class="def-card-stats">
+          <div>
+            <div class="def-stat-val" id="dcs-ops-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">OPS</div>
+          </div>
+          <div>
+            <div class="def-stat-val" id="dcs-rpa-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">R/PA</div>
+          </div>
+          <div>
+            <div class="def-stat-val" id="dcs-sb-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">SB/ATT</div>
+          </div>
+          <div>
+            <div class="def-stat-val" id="dcs-kpct-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">K%</div>
+          </div>
+          <div>
+            <div class="def-stat-val" id="dcs-ppa-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">P/PA</div>
+          </div>
+          <div>
+            <div class="def-stat-val" id="dcs-hh-{{ loop.index }}">—</div>
+            <div class="def-stat-lbl">HH%</div>
+          </div>
+        </div>
+
+        <!-- Direction (left) + OF Depth (right) side by side -->
+        <div class="def-mid-row">
+          <div class="def-dir">
+            <div class="def-dir-label">Direction</div>
+            {% if row.has_dir %}
+            <div id="dcs-dirbar-{{ loop.index }}"></div>
+            {% else %}
+            <div style="color:#aaa;font-size:0.72rem;margin:auto 0;">No data</div>
+            {% endif %}
+            <div class="def-shift" id="dcs-arrow-{{ loop.index }}"></div>
+          </div>
+          <div class="def-depth">
+            <div class="def-depth-label">OF Depth</div>
+            <div class="def-depth-lines">
+              <div class="def-depth-line {% if row.of_depth == 'deep' %}active{% endif %}">
+                {% if row.of_depth == 'deep' %}<span class="depth-lbl">deep</span>{% endif %}
+              </div>
+              <div class="def-depth-line {% if row.of_depth == 'middle' %}active{% endif %}">
+                {% if row.of_depth == 'middle' %}<span class="depth-lbl">mid</span>{% endif %}
+              </div>
+              <div class="def-depth-line {% if row.of_depth == 'shallow' %}active{% endif %}">
+                {% if row.of_depth == 'shallow' %}<span class="depth-lbl">shallow</span>{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spray chart -->
+        <div class="def-spray" id="def-spray-{{ loop.index }}"></div>
+
+        <!-- Tags + chips at bottom -->
+        <div class="def-footer">
+          {% for tag in row.tags %}
+          <span class="tag tag-{{ tag.type }}">{{ tag.label }}</span>
+          {% endfor %}
+          {% for chip in row.chips %}
+          <span class="def-chip def-chip-{{ chip.cls }}">{{ chip.label }}</span>
+          {% endfor %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="padding:2rem;color:#6a8a6a;">No batting data available.</div>
+    {% endif %}
+  </div>
+
+</div><!-- .content -->
+
+<!-- Side drawer -->
+<div id="drawer-overlay" onclick="closeDrawer()"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100"></div>
+
+<div id="drawer"
+     style="display:none; position:fixed; top:0; right:0; bottom:0; width:520px; max-width:100vw;
+            background:#ffffff; border-left:1px solid #c8b88a; z-index:101;
+            overflow-y:auto; flex-direction:column">
+
+  <!-- Drawer header -->
+  <div style="padding:1rem 1.25rem; border-bottom:1px solid #c8b88a; background:#1a4a2a;
+              display:flex; align-items:center; justify-content:space-between; gap:1rem">
+    <div>
+      <div id="drawer-title" style="color:#fff; font-weight:700; font-size:1rem"></div>
+      <div id="drawer-sub"   style="color:#a8d5b5; font-size:0.8rem; margin-top:2px"></div>
+    </div>
+    <button onclick="closeDrawer()"
+            style="background:none; border:none; color:#a8d5b5; font-size:1.25rem;
+                   cursor:pointer; padding:0.25rem">✕</button>
+  </div>
+
+  <!-- Toggle -->
+  <div style="display:flex; border-bottom:1px solid #c8b88a">
+    <button id="tog-hit"
+            onclick="drawerTab('hit')"
+            style="flex:1; background:#f5f0e8; border:none; border-bottom:3px solid #1a4a2a;
+                   color:#1a4a2a; cursor:pointer; font-size:0.82rem; font-weight:700;
+                   padding:0.6rem; text-transform:uppercase; letter-spacing:0.05em">
+      Hitting
+    </button>
+    <button id="tog-pitch"
+            onclick="drawerTab('pitch')"
+            style="flex:1; background:#f5f0e8; border:none; border-bottom:3px solid transparent;
+                   color:#4a6b4a; cursor:pointer; font-size:0.82rem; font-weight:700;
+                   padding:0.6rem; text-transform:uppercase; letter-spacing:0.05em">
+      Pitching
+    </button>
+  </div>
+
+  <!-- Tables -->
+  <div id="drawer-hit"   style="padding:0.5rem 0"></div>
+  <div id="drawer-pitch" style="padding:0.5rem 0; display:none"></div>
+</div>
+
+<script>
+// Embed game log data
+const GAME_LOG = {{ game_log | tojson }};
+
+// Tab switching
+function switchTab(name, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("sec-" + name).classList.add("active");
+  btn.classList.add("active");
+}
+
+// Drawer
+function openDrawer(idx) {
+  const g = GAME_LOG[idx];
+  document.getElementById("drawer-title").textContent =
+    g.date + " · " + (g.ha === "H" ? "HOME" : g.ha === "A" ? "AWAY" : g.ha);
+  const parts = ["vs " + g.opponent];
+  if (g.score) parts.push(g.score);
+  if (g.wl)    parts.push(g.wl);
+  document.getElementById("drawer-sub").textContent = parts.join("  ·  ");
+
+  document.getElementById("drawer-hit").innerHTML   = buildTable(g.hitting,
+    ["name","AB","H","2B","3B","HR","BB","HBP","K","SF","R","RBI"]);
+  document.getElementById("drawer-pitch").innerHTML = buildTable(g.pitching,
+    ["name","IP","H","R","ER","BB","K","BF","NP"]);
+
+  drawerTab("hit");
+  document.getElementById("drawer").style.display = "flex";
+  document.getElementById("drawer-overlay").style.display = "block";
+}
+
+function closeDrawer() {
+  document.getElementById("drawer").style.display = "none";
+  document.getElementById("drawer-overlay").style.display = "none";
+}
+
+function drawerTab(tab) {
+  const isHit = tab === "hit";
+  document.getElementById("drawer-hit").style.display   = isHit ? "block" : "none";
+  document.getElementById("drawer-pitch").style.display = isHit ? "none"  : "block";
+  const activeStyle   = "flex:1;background:#f5f0e8;border:none;border-bottom:3px solid #1a4a2a;color:#1a4a2a;cursor:pointer;font-size:0.82rem;font-weight:700;padding:0.6rem;text-transform:uppercase;letter-spacing:0.05em";
+  const inactiveStyle = "flex:1;background:#f5f0e8;border:none;border-bottom:3px solid transparent;color:#4a6b4a;cursor:pointer;font-size:0.82rem;font-weight:700;padding:0.6rem;text-transform:uppercase;letter-spacing:0.05em";
+  document.getElementById("tog-hit").style.cssText   = isHit ? activeStyle : inactiveStyle;
+  document.getElementById("tog-pitch").style.cssText = isHit ? inactiveStyle : activeStyle;
+}
+
+function buildTable(rows, cols) {
+  if (!rows || !rows.length) return '<p style="color:#6b7f99;padding:1rem 1.25rem;font-size:0.85rem">No data</p>';
+  const hdrs = cols.map(c => `<th style="background:#1a4a2a;color:#ffffff;font-size:0.7rem;font-weight:700;letter-spacing:.05em;padding:.45rem .65rem;text-align:${c==='name'?'left':'right'};text-transform:uppercase;white-space:nowrap">${c==='name'?'Player':c.toUpperCase()}</th>`).join("");
+  const body = rows.map(r => {
+    const cells = cols.map(c => {
+      const v = r[c] ?? "-";
+      return `<td style="padding:.45rem .65rem;text-align:${c==='name'?'left':'right'};color:#1a2a1a;font-size:0.82rem;border-bottom:1px solid #e8e0d0;white-space:nowrap;background:#ffffff">${v}</td>`;
+    }).join("");
+    return `<tr>${cells}</tr>`;
+  }).join("");
+  return `<table style="border-collapse:collapse;width:100%"><thead><tr>${hdrs}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// Column sort
+function sortTable(tableId, colIdx, th) {
+  const table = document.getElementById(tableId);
+  const tbody = table.querySelector("tbody");
+  const rows  = Array.from(tbody.querySelectorAll("tr:not(.totals)"));
+  const totalsRow = tbody.querySelector("tr.totals");
+
+  const asc = th.classList.contains("sort-asc");
+  table.querySelectorAll("th").forEach(h => h.classList.remove("sort-asc","sort-desc"));
+  th.classList.add(asc ? "sort-desc" : "sort-asc");
+
+  const dir = asc ? -1 : 1;
+  rows.sort((a, b) => {
+    const ca = a.cells[colIdx], cb = b.cells[colIdx];
+    const av = (ca.dataset && ca.dataset.sort !== undefined ? ca.dataset.sort : null) || ca.textContent.trim();
+    const bv = (cb.dataset && cb.dataset.sort !== undefined ? cb.dataset.sort : null) || cb.textContent.trim();
+    const an = parseFloat(av.replace("%",""));
+    const bn = parseFloat(bv.replace("%",""));
+    if (!isNaN(an) && !isNaN(bn)) return (an - bn) * dir;
+    return av.localeCompare(bv) * dir;
+  });
+
+  rows.forEach(r => tbody.appendChild(r));
+  if (totalsRow) tbody.appendChild(totalsRow);
+}
+
+// -----------------------------------------------------------------------
+// Column gradient coloring — text color, 6 buckets, green=best red=worst
+// -----------------------------------------------------------------------
+const GRAD_TEXT = [
+  "#dc2626",  // bucket 0 — worst (red)
+  "#c2410c",  // bucket 1 (orange)
+  "#b45309",  // bucket 2 (amber)
+  "#4d7c0f",  // bucket 3 (yellow-green)
+  "#15803d",  // bucket 4 (green)
+  "#166534",  // bucket 5 — best (dark green)
+];
+// 8-color scale for absolute-threshold tables (count AVG)
+const GRAD_TEXT_8 = [
+  "#dc2626","#c2410c","#b45309","#4d7c0f",
+  "#15803d","#166534","#14532d","#052e16",
+];
+
+// Lower value = better for these columns (reversed: low → green)
+// BB and SO are excluded here — they are handled per-table via extraReversed
+const GRAD_REVERSED = new Set([
+  "K%","2KR",
+  "ERA","WHIP","BAA",
+  "P/Out","P/IP","P/BF",
+]);
+
+// Leave zeros uncolored for these counting columns
+const GRAD_NO_ZERO = new Set(["R","H","1B","2B","3B","HR","RBI","BB"]);
+
+// Skip gradient for these columns globally
+const GRAD_SKIP = new Set([
+  "Name","G","BF","Pitches","KL","KS",
+  "Left%","Center%","Right%","FPS%",
+  "AB","SF","HBP","SB","CS",
+  "Direction","QAB",   // Direction = HTML bar; QAB = volume stat, not rate
+]);
+
+function applyGradients(tableId, extraSkip = [], extraReversed = [], fixedThresholds = null) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  const skipSet  = new Set([...GRAD_SKIP, ...extraSkip]);
+  const revSet   = new Set([...GRAD_REVERSED, ...extraReversed]);
+  const ths      = Array.from(table.querySelectorAll("thead th"));
+  const dataRows = Array.from(table.querySelectorAll("tbody tr:not(.totals)"));
+  if (dataRows.length < 2) return;
+
+  ths.forEach((th, ci) => {
+    const col = th.textContent.trim();
+    if (skipSet.has(col)) return;
+
+    const cells = dataRows.map(r => r.cells[ci]).filter(Boolean);
+    const vals  = cells.map(c => {
+      // Take first space/paren-delimited token to handle ".273 (3/11)" format
+      const first = c.textContent.trim().split(/[\s(]/)[0];
+      const n = parseFloat(first.replace(/%/g, ""));
+      return isNaN(n) ? null : n;
+    });
+    const nums = vals.filter(v => v !== null);
+    if (nums.length < 2) return;
+
+    const mn = Math.min(...nums), mx = Math.max(...nums);
+    if (mn === mx) return;
+
+    const rev = revSet.has(col);
+    cells.forEach((cell, i) => {
+      if (vals[i] === null) return;
+      let bucket, palette;
+      if (fixedThresholds) {
+        bucket  = fixedThresholds.filter(t => vals[i] >= t).length;
+        palette = GRAD_TEXT_8;
+      } else {
+        let pct = (vals[i] - mn) / (mx - mn);
+        if (rev) pct = 1 - pct;
+        bucket  = Math.min(5, Math.floor(pct * 6));
+        palette = GRAD_TEXT;
+      }
+      if (GRAD_NO_ZERO.has(col) && vals[i] === 0) return;
+      cell.style.color = palette[Math.min(bucket, palette.length - 1)];
+    });
+  });
+}
+
+// Compact direction bar for table cells (defined here so renderDirCells() call below works)
+function buildMiniDirBar(leftStr, cntrStr, rghtStr) {
+  const l = parseFloat(leftStr) || 0;
+  const c = parseFloat(cntrStr) || 0;
+  const r = parseFloat(rghtStr) || 0;
+  const total = l + c + r;
+  if (total < 1) return '<span style="color:#4a6080;font-size:0.7rem">—</span>';
+  const lw = Math.round(l / total * 100);
+  const cw = Math.round(c / total * 100);
+  const rw = 100 - lw - cw;
+  const seg2 = (w, bg) => w > 0
+    ? `<div style="flex:${w};background:${bg};border-radius:1px"></div>` : '';
+  const pct2 = (w, color, align) => w > 0
+    ? `<span style="flex:${w};color:${color};text-align:${align};font-size:0.64rem;font-weight:600">${w}%</span>`
+    : `<span style="flex:1"></span>`;
+  return `<div style="min-width:90px">
+    <div style="display:flex;height:7px;border-radius:3px;overflow:hidden;gap:1px">
+      ${seg2(lw,'#1a4a2a')}${seg2(cw,'#a8b8a8')}${seg2(rw,'#c2410c')}
+    </div>
+    <div style="display:flex;gap:1px;margin-top:2px">
+      ${pct2(lw,'#1a4a2a','left')}
+      ${pct2(cw,'#5a7a5a','center')}
+      ${pct2(rw,'#c2410c','right')}
+    </div>
+  </div>`;
+}
+function renderDirCells() {
+  document.querySelectorAll("td.dir-cell").forEach(function(td) {
+    td.innerHTML = buildMiniDirBar(td.dataset.l, td.dataset.c, td.dataset.r);
+  });
+}
+
+// Render direction bars in advanced batting table
+renderDirCells();
+
+// Per-table gradient calls with correct direction for BB and SO
+// Batting: BB high=green (draws walks), SO low=green (doesn't K)
+applyGradients("tbl-batting",      [],            ["SO"]);
+applyGradients("tbl-batting-adv",  [],            []);
+// Pitching: BB low=green (control), SO high=green (strikeout pitcher); skip IP/ER/H
+applyGradients("tbl-pitching",     ["IP","ER","H"], ["BB"]);
+applyGradients("tbl-pitching-adv");
+applyGradients("tbl-count", [], [], [0.125,0.190,0.255,0.320,0.385,0.450,0.515]);
+
+// Count AVG absolute threshold color (var avoids temporal dead zone across script blocks)
+var COUNT_THRESHOLDS = [0.125, 0.190, 0.255, 0.320, 0.385, 0.450, 0.515];
+function countAvgColor(valStr) {
+  if (!valStr || valStr === '-') return '#5a7a5a';
+  const n = parseFloat(valStr.split(/[\s(]/)[0]);
+  if (isNaN(n)) return '#6b7f99';
+  const bucket = COUNT_THRESHOLDS.filter(t => n >= t).length;
+  return GRAD_TEXT_8[Math.min(bucket, GRAD_TEXT_8.length - 1)];
+}
+
+// CSV download — always exports all stat tables regardless of active tab
+function downloadCSV() {
+  const TABLE_IDS = [
+    "tbl-batting", "tbl-batting-adv",
+    "tbl-pitching", "tbl-pitching-adv",
+    "tbl-count"
+  ];
+  const parts = TABLE_IDS.map(id => {
+    const table = document.getElementById(id);
+    if (!table) return null;
+    const rows = Array.from(table.querySelectorAll("tr"));
+    if (!rows.length) return null;
+    return rows.map(row =>
+      Array.from(row.querySelectorAll("th,td"))
+        .map(c => `"${c.textContent.trim().replace(/"/g,'""')}"`)
+        .join(",")
+    ).join("\r\n");
+  }).filter(Boolean);
+
+  const bom  = "﻿";
+  const blob = new Blob([bom + parts.join("\r\n\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href     = url;
+  a.download = "{{ team_name|replace(' ','_') }}_stats.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+
+<!-- =====================================================================
+     PLAYER POPUP DATA
+     ===================================================================== -->
+<script>
+const PLAYER_DATA   = {{ player_popup_data   | tojson }};
+const PITCHER_DATA  = {{ pitcher_popup_data  | tojson }};
+</script>
+
+<!-- =====================================================================
+     PLAYER POPUP OVERLAY
+     ===================================================================== -->
+<style>
+  .player-link { cursor:pointer; color:inherit; text-decoration:none; }
+  .player-link:hover { color:#1a4a2a; text-decoration:underline; }
+
+  #pp-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    z-index:300; overflow-y:auto; padding:2rem 1rem;
+  }
+  #pp-modal {
+    background:#ffffff; border:1px solid #c8b88a; border-radius:12px;
+    max-width:1500px; margin:0 auto; overflow:hidden;
+  }
+  .pp-header {
+    background:#1a4a2a; padding:1rem 1.5rem;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid #c8b88a;
+  }
+  .pp-name { color:#fff; font-size:1.56rem; font-weight:700; }
+  .pp-close {
+    background:none; border:none; color:#a8d5b5; font-size:1.4rem;
+    cursor:pointer; padding:0.25rem 0.5rem; border-radius:4px;
+  }
+  .pp-close:hover { color:#fff; background:rgba(255,255,255,0.15); }
+  .pp-season-line {
+    display:flex; gap:0; border-bottom:1px solid #c8b88a;
+  }
+  .pp-stat-big {
+    flex:1; text-align:center; padding:1.25rem 0.5rem;
+    border-right:1px solid #c8b88a; background:#ffffff;
+  }
+  .pp-stat-big:last-child { border-right:none; }
+  .pp-stat-val { color:#1a2a1a; font-size:2.1rem; font-weight:700; letter-spacing:-0.5px; }
+  .pp-stat-lbl { color:#5a7a5a; font-size:0.85rem; font-weight:700;
+                  text-transform:uppercase; letter-spacing:0.07em; margin-top:2px; }
+  /* Secondary counting stats row (RBI / R / SB-ATT / R/PA) */
+  .pp-stat-sm { flex:1; text-align:center; padding:0.9rem 0.5rem;
+                border-right:1px solid #c8b88a; background:#ffffff; }
+  .pp-stat-sm:last-child { border-right:none; }
+  .pp-stat-sm-val { color:#1a2a1a; font-size:1.4rem; font-weight:700; letter-spacing:-0.3px; }
+  .pp-stat-sm-lbl { color:#5a7a5a; font-size:0.75rem; font-weight:700;
+                     text-transform:uppercase; letter-spacing:0.07em; margin-top:2px; }
+  .pp-grid {
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px;
+    background:#c8b88a; border-bottom:1px solid #c8b88a;
+  }
+  .pp-widget {
+    background:#ffffff; padding:1.1rem 1.25rem;
+  }
+  .pp-widget-title {
+    color:#1a4a2a; font-size:0.88rem; font-weight:700;
+    letter-spacing:0.09em; text-transform:uppercase; margin-bottom:0.75rem;
+  }
+  .pp-kv-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.4rem 1rem; }
+  .pp-kv { display:flex; justify-content:space-between; align-items:baseline; }
+  .pp-kv-label { color:#5a7a5a; font-size:1.0rem; }
+  .pp-kv-val   { color:#1a2a1a; font-size:1.1rem; font-weight:600; }
+  /* Defensive game plan approach chips */
+  .def-chip {
+    display:inline-block; border-radius:4px; font-size:0.76rem; font-weight:600;
+    padding:2px 8px; margin:1px 3px; white-space:nowrap; line-height:1.6;
+  }
+  .def-chip-red    { background:rgba(220,38,38,0.12);  color:#dc2626; border:1px solid rgba(220,38,38,0.3); }
+  .def-chip-yellow { background:rgba(202,138,4,0.12);  color:#b45309; border:1px solid rgba(202,138,4,0.3); }
+  .def-chip-green  { background:rgba(26,74,42,0.12);   color:#1a4a2a; border:1px solid rgba(26,74,42,0.3); }
+  .def-chip-gray   { background:rgba(100,116,139,0.12);color:#475569; border:1px solid rgba(100,116,139,0.3); }
+  .pp-big-game-hero {
+    background:#f5f0e8; border-radius:8px; padding:0.85rem 1rem; margin-bottom:0.6rem;
+  }
+  .pp-bg-score { color:#b45309; font-size:1.1rem; font-weight:700; }
+  .pp-bg-sub   { color:#5a7a5a; font-size:0.75rem; margin-top:2px; }
+  .pp-gl-table { width:100%; border-collapse:collapse; font-size:0.78rem;
+                  max-height:160px; display:block; overflow-y:auto; }
+  .pp-gl-table th { color:#5a7a5a; font-weight:700; text-transform:uppercase;
+                     font-size:0.68rem; padding:0.3rem 0.5rem; text-align:right;
+                     border-bottom:1px solid #c8b88a; position:sticky; top:0;
+                     background:#f5f0e8; }
+  .pp-gl-table th:first-child { text-align:left; }
+  .pp-gl-table td { color:#1a2a1a; padding:0.3rem 0.5rem; text-align:right;
+                     border-bottom:1px solid #e8e0d0; }
+  .pp-gl-table td:first-child { text-align:left; color:#1a2a1a; }
+  .pp-trend {
+    padding:1.1rem 1.5rem 1.5rem; border-top:1px solid #c8b88a;
+  }
+  .pp-trend-header {
+    display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;
+  }
+  .pp-trend-select {
+    background:#f5f0e8; border:1px solid #c8b88a; border-radius:5px;
+    color:#1a2a1a; font-size:0.8rem; padding:0.3rem 0.6rem; cursor:pointer;
+  }
+</style>
+
+<div id="pp-overlay" onclick="if(event.target===this)closePlayerPopup()">
+  <div id="pp-modal">
+
+    <!-- Header -->
+    <div class="pp-header">
+      <div>
+        <div class="pp-name" id="pp-name">—</div>
+        <div id="pp-tags" style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap"></div>
+      </div>
+      <button class="pp-close" onclick="closePlayerPopup()">✕</button>
+    </div>
+
+    <!-- Season line: AVG / OBP / SLG / OPS -->
+    <div class="pp-season-line">
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pp-avg">—</div><div class="pp-stat-lbl">AVG</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pp-obp">—</div><div class="pp-stat-lbl">OBP</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pp-slg">—</div><div class="pp-stat-lbl">SLG</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pp-ops" style="color:#1a4a2a">—</div><div class="pp-stat-lbl">OPS</div></div>
+    </div>
+
+    <!-- Counting stats row: RBI / R / R/PA / SB-of-ATT -->
+    <div style="display:flex; gap:0; border-bottom:1px solid #c8b88a;">
+      <div class="pp-stat-sm"><div class="pp-stat-sm-val" id="pp-rbi">—</div><div class="pp-stat-sm-lbl">RBI</div></div>
+      <div class="pp-stat-sm"><div class="pp-stat-sm-val" id="pp-r">—</div><div class="pp-stat-sm-lbl">R</div></div>
+      <div class="pp-stat-sm"><div class="pp-stat-sm-val" id="pp-rpa">—</div><div class="pp-stat-sm-lbl">R/PA</div></div>
+      <div class="pp-stat-sm"><div class="pp-stat-sm-val" id="pp-sb-att">—</div><div class="pp-stat-sm-lbl">SB / ATT</div></div>
+    </div>
+
+    <!-- 3-column widget grid -->
+    <div class="pp-grid">
+
+      <!-- Widget 1: Plate Approach -->
+      <div class="pp-widget">
+        <div class="pp-widget-title">⚡ Plate Approach</div>
+        <div class="pp-kv-grid" id="pp-approach"></div>
+      </div>
+
+      <!-- Widget 2: Batted Ball -->
+      <div class="pp-widget">
+        <div class="pp-widget-title">⚾ Batted Ball</div>
+        <div class="pp-kv-grid" id="pp-batted"></div>
+        <div id="pp-dir-bar" style="margin-top:0.75rem"></div>
+      </div>
+
+      <!-- Widget 3: Spray Chart -->
+      <div class="pp-widget" style="display:flex;align-items:center;justify-content:center;padding:1rem;">
+        <div id="pp-spray"></div>
+      </div>
+
+    </div><!-- end pp-grid -->
+
+    <!-- Count AVG widget -->
+    <div style="padding:1.1rem 1.25rem; border-top:1px solid #263347;">
+      <div class="pp-widget-title">📊 Batting Average by Count</div>
+      <div id="pp-counts" style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.4rem;"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// -----------------------------------------------------------------------
+// Player popup
+// -----------------------------------------------------------------------
+function openPlayerPopup(name) {
+  const d = PLAYER_DATA[name];
+  if (!d) return;
+
+  // Header
+  document.getElementById("pp-name").textContent = name;
+  document.getElementById("pp-tags").innerHTML = (d.tags || [])
+    .map(t => `<span class="tag tag-${t.type}">${t.label}</span>`).join("");
+
+  // Season line
+  document.getElementById("pp-avg").textContent = d.avg;
+  document.getElementById("pp-obp").textContent = d.obp;
+  document.getElementById("pp-slg").textContent = d.slg;
+  document.getElementById("pp-ops").textContent = d.ops;
+
+  // Counting stats row
+  document.getElementById("pp-rbi").textContent    = d.RBI    ?? "—";
+  document.getElementById("pp-r").textContent      = d.R      ?? "—";
+  document.getElementById("pp-rpa").textContent    = d.rpa    ?? "—";
+  document.getElementById("pp-sb-att").textContent = d.sb_att ?? "—";
+
+  // Plate Approach
+  document.getElementById("pp-approach").innerHTML = [
+    ["K%",       d["K%"]],   ["BB%",  d["BB%"]],
+    ["P/PA",     d.PPA],     ["Cont%",d["Cont%"]],
+    ["2KR",      d["2KR"]],  ["FPS%", d["FPS%"]],
+    ["QAB%",     d["QAB%"]],
+  ].map(([k,v]) => `<div class="pp-kv"><span class="pp-kv-label">${k}</span><span class="pp-kv-val">${v ?? "—"}</span></div>`).join("");
+
+  // Batted Ball (includes HH% + direction bar)
+  document.getElementById("pp-batted").innerHTML = [
+    ["GB%",  d["GB%"]], ["FB%",   d["FB%"]],
+    ["LD%",  d["LD%"]], ["BABIP", d.BABIP],
+    ["HH%",  d["HH%"]],
+  ].map(([k,v]) => `<div class="pp-kv"><span class="pp-kv-label">${k}</span><span class="pp-kv-val">${v ?? "—"}</span></div>`).join("");
+
+  // Direction bar
+  document.getElementById("pp-dir-bar").innerHTML =
+    buildDirBar(d["Left%"], d["Cntr%"], d["Rght%"]);
+
+  // Spray chart
+  document.getElementById("pp-spray").innerHTML = buildSprayChart(d.zones || {});
+
+  // Count AVG (4×3 grid: 4 ball counts × 3 strike counts)
+  const COUNTS = ["0-0","1-0","2-0","3-0",
+                  "0-1","1-1","2-1","3-1",
+                  "0-2","1-2","2-2","3-2"];
+  const counts = d.counts || {};
+  document.getElementById("pp-counts").innerHTML = COUNTS.map(c => {
+    const val   = counts[c] || "-";
+    const color = countAvgColor(val);
+    return `<div style="background:#f5f0e8;border:1px solid #c8b88a;border-radius:4px;
+                        padding:0.35rem 0.6rem;display:flex;justify-content:space-between;
+                        align-items:baseline">
+      <span style="color:#5a7a5a;font-size:0.91rem;font-weight:700">${c}</span>
+      <span style="color:${color};font-size:1.04rem;font-weight:600">${val}</span>
+    </div>`;
+  }).join("");
+
+  document.getElementById("pp-overlay").style.display = "block";
+}
+
+function closePlayerPopup() {
+  document.getElementById("pp-overlay").style.display = "none";
+}
+
+// Full-size direction bar for popups
+function buildDirBar(leftStr, cntrStr, rghtStr) {
+  const l = parseFloat(leftStr) || 0;
+  const c = parseFloat(cntrStr) || 0;
+  const r = parseFloat(rghtStr) || 0;
+  const total = l + c + r;
+  if (total < 1) return '<span style="color:#5a7a5a;font-size:0.75rem">No direction data</span>';
+  const lw = Math.round(l / total * 100);
+  const cw = Math.round(c / total * 100);
+  const rw = 100 - lw - cw;
+  const seg = (w, bg) => w > 0
+    ? `<div style="flex:${w};background:${bg};border-radius:2px"></div>` : '';
+  const lbl = (w, color, align, text) => w > 0
+    ? `<span style="flex:${w};color:${color};text-align:${align};font-size:0.94rem;font-weight:700">${text}</span>` : '';
+  const sub = (w, align, text) => w > 0
+    ? `<span style="flex:${w};text-align:${align};color:#5a7a5a;font-size:0.81rem">${text}</span>` : '';
+  return `
+    <div>
+      <div style="color:#1a4a2a;font-size:0.88rem;font-weight:700;letter-spacing:0.05em;
+                  text-transform:uppercase;margin-bottom:5px">Hit Direction</div>
+      <div style="display:flex;height:11px;border-radius:4px;overflow:hidden;gap:2px">
+        ${seg(lw,'#1a4a2a')}${seg(cw,'#a8b8a8')}${seg(rw,'#c2410c')}
+      </div>
+      <div style="display:flex;gap:2px;margin-top:4px">
+        ${lbl(lw||1,'#1a4a2a','left', lw>0 ? lw+'%' : '')}
+        ${lbl(cw||1,'#5a7a5a','center', cw>0 ? cw+'%' : '')}
+        ${lbl(rw||1,'#c2410c','right', rw>0 ? rw+'%' : '')}
+      </div>
+      <div style="display:flex;gap:2px">
+        ${sub(lw||1,'left', lw>0 ? 'LF' : '')}
+        ${sub(cw||1,'center', cw>0 ? 'CF' : '')}
+        ${sub(rw||1,'right', rw>0 ? 'RF' : '')}
+      </div>
+    </div>`;
+}
+
+// -----------------------------------------------------------------------
+// Spray chart SVG
+// -----------------------------------------------------------------------
+function buildSprayChart(zones) {
+  const cx = 80, cy = 148, OR = 130, IR = 54, CR = 16;
+  const total = Object.values(zones).reduce((a, b) => a + b, 0);
+
+  // Zone definitions: [a1, a2, outerR, innerR, key, label]
+  const ZONES = [
+    [105, 135, OR, IR, "lf",   "LF"],
+    [75,  105, OR, IR, "cf",   "CF"],
+    [45,   75, OR, IR, "rf",   "RF"],
+    [105, 135, IR, CR, "3bss", "3B/SS"],
+    [75,  105, IR, CR, "p",    "P"],
+    [45,   75, IR, CR, "2b1b", "2B/1B"],
+    [50,  130, CR,  0, "c",    "C"],   // tiny catcher arc
+  ];
+
+  // Rank-within-group color assignment
+  var ifZoneKeys = ['3bss','2b1b','p','c'];
+  var ifCounts = ifZoneKeys.map(k => zones[k] || 0);
+  var ifRanked = ifCounts.slice().sort(function(a,b){return b-a;});
+  function ifColor(k) {
+    var v = zones[k] || 0;
+    if (v === 0) return '#e5e7eb';
+    var rank = ifRanked.indexOf(v);
+    return ['#dc2626','#ea580c','#ca8a04','#d4b483'][Math.min(rank,3)];
+  }
+  var ofZoneKeys = ['lf','cf','rf'];
+  var ofCounts = ofZoneKeys.map(k => zones[k] || 0);
+  var ofRanked = ofCounts.slice().sort(function(a,b){return b-a;});
+  function ofColor(k) {
+    var v = zones[k] || 0;
+    if (v === 0) return '#e5e7eb';
+    var rank = ofRanked.indexOf(v);
+    return ['#dc2626','#ea580c','#ca8a04'][Math.min(rank,2)];
+  }
+
+  function polar(r, deg) {
+    const rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  }
+
+  function wedge(a1, a2, R, r, pct) {
+    if (r === 0) {
+      // Full arc (catcher tiny circle)
+      const p1 = polar(R, a1), p2 = polar(R, a2);
+      const la = (a2 - a1 > 180) ? 1 : 0;
+      return `M ${p1} A ${R} ${R} 0 ${la} 0 ${p2} L ${cx} ${cy} Z`;
+    }
+    const [x1,y1] = polar(R, a1), [x2,y2] = polar(R, a2);
+    const [x3,y3] = polar(r, a2), [x4,y4] = polar(r, a1);
+    const la = (a2 - a1 > 180) ? 1 : 0;
+    return `M ${x1} ${y1} A ${R} ${R} 0 ${la} 0 ${x2} ${y2} ` +
+           `L ${x3} ${y3} A ${r} ${r} 0 ${la} 1 ${x4} ${y4} Z`;
+  }
+
+  function zoneColorFor(key) {
+    if (ofZoneKeys.indexOf(key) >= 0) return ofColor(key);
+    return ifColor(key);
+  }
+
+  function labelPos(a1, a2, r) {
+    const mid = (a1 + a2) / 2;
+    const lr = r;
+    const [lx, ly] = polar(lr, mid);
+    return [lx, ly];
+  }
+
+  let paths = "";
+  for (const [a1, a2, R, r, key, lbl] of ZONES) {
+    const count = zones[key] || 0;
+    const pct   = total > 0 ? Math.round(count / total * 100) : 0;
+    const color = zoneColorFor(key);
+    const d     = wedge(a1, a2, R, r, pct);
+    const midR  = r === 0 ? R * 0.55 : (R + r) / 2;
+    const [lx, ly] = labelPos(a1, a2, midR);
+    paths += `<path d="${d}" fill="${color}" stroke="#f5f0e8" stroke-width="1.5"/>`;
+    if (pct > 0 || count > 0) {
+      paths += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle"
+        fill="rgba(255,255,255,0.9)" font-size="9" font-weight="700">${pct}%</text>`;
+    }
+  }
+
+  // Foul lines
+  const [flx1, fly1] = polar(OR, 45);
+  const [flx2, fly2] = polar(OR, 135);
+  paths += `<line x1="${cx}" y1="${cy}" x2="${flx1}" y2="${fly1}" stroke="#c8b88a" stroke-width="1"/>`;
+  paths += `<line x1="${cx}" y1="${cy}" x2="${flx2}" y2="${fly2}" stroke="#c8b88a" stroke-width="1"/>`;
+
+  // BIP total label
+  paths += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#5a7a5a" font-size="8">BIP: ${total}</text>`;
+
+  return `<svg viewBox="0 0 160 165" style="width:100%;max-width:380px;display:block;margin:0 auto">
+    <rect width="160" height="165" fill="#f5f0e8" rx="6"/>
+    ${paths}
+  </svg>`;
+}
+
+
+</script>
+
+<!-- =====================================================================
+     PITCHER POPUP
+     ===================================================================== -->
+<style>
+  #pit-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
+    z-index:400; overflow-y:auto; padding:2rem 1rem;
+  }
+  #pit-modal {
+    background:#ffffff; border:1px solid #c8b88a; border-radius:12px;
+    max-width:1000px; margin:0 auto; overflow:hidden;
+  }
+  .pit-season-line {
+    display:flex; gap:0; border-bottom:1px solid #c8b88a;
+  }
+</style>
+
+<div id="pit-overlay" onclick="if(event.target===this)closePitcherPopup()">
+  <div id="pit-modal">
+
+    <!-- Header -->
+    <div class="pp-header">
+      <div>
+        <div class="pp-name" id="pit-name">—</div>
+        <div id="pit-tags" style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"></div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <button id="pit-bat-btn" onclick="switchToBatting()"
+                style="display:none;background:#f5f0e8;border:1px solid #c8b88a;
+                       border-radius:5px;color:#1a4a2a;cursor:pointer;
+                       font-size:0.75rem;padding:0.3rem 0.7rem">⚾ Batting</button>
+        <button class="pp-close" onclick="closePitcherPopup()">✕</button>
+      </div>
+    </div>
+
+    <!-- Banner: ERA / WHIP / IP / K-BB -->
+    <div class="pit-season-line">
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pit-era" style="color:#dc2626">—</div><div class="pp-stat-lbl">ERA</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pit-whip">—</div><div class="pp-stat-lbl">WHIP</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pit-ip">—</div><div class="pp-stat-lbl">IP</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pit-kbb" style="color:#1a4a2a">—</div><div class="pp-stat-lbl">K/BB</div></div>
+      <div class="pp-stat-big"><div class="pp-stat-val" id="pit-baa">—</div><div class="pp-stat-lbl">BAA</div></div>
+    </div>
+
+    <!-- 3-widget grid -->
+    <div class="pp-grid">
+
+      <!-- Efficiency -->
+      <div class="pp-widget">
+        <div class="pp-widget-title">⚙️ Efficiency</div>
+        <div class="pp-kv-grid" id="pit-efficiency"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="pp-widget">
+        <div class="pp-widget-title">📊 Results</div>
+        <div class="pp-kv-grid" id="pit-results"></div>
+      </div>
+
+      <!-- Opponent Spray Chart -->
+      <div class="pp-widget" style="display:flex;align-items:center;justify-content:center;padding:1rem;">
+        <div id="pit-spray"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+function openPitcherPopup(name) {
+  const d = PITCHER_DATA[name];
+  if (!d) return;
+  _currentPitcher = name;
+
+  document.getElementById("pit-name").textContent = name;
+  document.getElementById("pit-tags").innerHTML = (d.tags || [])
+    .map(t => `<span class="tag tag-${t.type}">${t.label}</span>`).join("");
+
+  // Banner
+  document.getElementById("pit-era").textContent  = d.era;
+  document.getElementById("pit-whip").textContent = d.whip;
+  document.getElementById("pit-ip").textContent   = d.ip;
+  document.getElementById("pit-kbb").textContent  = d.k_bb;
+  document.getElementById("pit-baa").textContent  = d.baa;
+
+  // Show batting button if this pitcher also bats
+  document.getElementById("pit-bat-btn").style.display = d.also_batter ? "block" : "none";
+
+  // Efficiency widget
+  document.getElementById("pit-efficiency").innerHTML = [
+    ["P/Out",  d.p_out], ["P/IP",  d.p_ip],
+    ["P/BF",   d.p_bf],  ["Strk%", d.strk],
+    ["Whiff%", d.whiff], ["Quick%",d.quick],
+  ].map(([k,v]) =>
+    `<div class="pp-kv"><span class="pp-kv-label">${k}</span><span class="pp-kv-val">${v ?? "—"}</span></div>`
+  ).join("");
+
+  // Results widget
+  document.getElementById("pit-results").innerHTML = [
+    ["BAA",      d.baa],
+    ["SO",       d.so],   ["BB",      d.bb],
+    ["BF",       d.bf],
+    ["LO",       d.lo],   ["1-2-3",   d.inn_123],
+    ["Eff Inn",  d.eff_inn],
+  ].map(([k,v]) =>
+    `<div class="pp-kv"><span class="pp-kv-label">${k}</span><span class="pp-kv-val">${v ?? "—"}</span></div>`
+  ).join("");
+
+  // Spray chart — where opponents hit against this pitcher
+  document.getElementById("pit-spray").innerHTML = buildSprayChart(d.pit_zones || {});
+
+  document.getElementById("pit-overlay").style.display = "block";
+}
+
+function closePitcherPopup() {
+  document.getElementById("pit-overlay").style.display = "none";
+  _currentPitcher = null;
+}
+
+let _currentPitcher = null;
+
+function switchToBatting() {
+  if (!_currentPitcher) return;
+  closePitcherPopup();
+  openPlayerPopup(_currentPitcher);
+}
+</script>
+
+<script>
+// Populate defensive card stats from playerData
+var playerData = PLAYER_DATA;
+
+// SVG chevron arrow for defensive cards: count = 1/2/3, dir = 'left'|'right'
+function chevronArrow(count, dir) {
+  var size = 28;
+  var stroke = '#1a4a2a';
+  var sw = 3.5;
+  var gap = 10;
+  var total = size + gap * (count - 1);
+  var paths = '';
+  for (var i = 0; i < count; i++) {
+    var ox = dir === 'left' ? (count - 1 - i) * gap : i * gap;
+    if (dir === 'left') {
+      paths += '<path d="M' + (ox + size * 0.65) + ',4 L' + (ox + size * 0.2) + ',' + (size / 2) + ' L' + (ox + size * 0.65) + ',' + (size - 4) + '" />';
+    } else {
+      paths += '<path d="M' + (ox + size * 0.35) + ',4 L' + (ox + size * 0.8) + ',' + (size / 2) + ' L' + (ox + size * 0.35) + ',' + (size - 4) + '" />';
+    }
+  }
+  return '<svg width="' + (total + size * 0.6) + '" height="' + size + '" viewBox="0 0 ' + (total + size * 0.6) + ' ' + size + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+}
+
+// Rank-colored direction bar for defensive cards (red=largest, orange=2nd, yellow=smallest)
+function buildDefDirBar(lPct, cPct, rPct) {
+  var vals = [
+    { key: 'L', pct: lPct },
+    { key: 'C', pct: cPct },
+    { key: 'R', pct: rPct }
+  ];
+  var sorted = vals.slice().sort(function(a, b) { return b.pct - a.pct; });
+  var colors = ['#dc2626', '#ea580c', '#ca8a04'];
+  var colorMap = {};
+  sorted.forEach(function(v, i) { colorMap[v.key] = colors[i]; });
+
+  var html = '<div style="display:flex;border-radius:4px;overflow:hidden;height:14px;width:100%;">';
+  vals.forEach(function(v) {
+    if (v.pct > 0) {
+      html += '<div style="width:' + v.pct + '%;background:' + colorMap[v.key] + ';"></div>';
+    }
+  });
+  html += '</div>';
+  html += '<div style="display:flex;font-size:0.6rem;font-weight:700;margin-top:2px;">';
+  vals.forEach(function(v) {
+    if (v.pct > 0) {
+      html += '<div style="width:' + v.pct + '%;color:' + colorMap[v.key] + ';text-align:center;">' + v.pct + '%</div>';
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
+function populateDefCards() {
+  {% for row in defensive_plan %}
+  (function() {
+    var name  = {{ row.name | tojson }};
+    var idx   = {{ loop.index }};
+    var lPct  = {{ row.left_pct }};
+    var cPct  = {{ row.cntr_pct }};
+    var rPct  = {{ row.right_pct }};
+    var shift = {{ row.shift | tojson }};
+    var d     = playerData[name];
+    var el;
+
+    // Slash line in header
+    el = document.getElementById('dcs-slash-' + idx);
+    if (el && d) el.textContent = (d.avg || '—') + ' / ' + (d.obp || '—') + ' / ' + (d.slg || '—');
+
+    if (d) {
+      el = document.getElementById('dcs-ops-'  + idx); if (el) el.textContent = d.ops    || '—';
+      el = document.getElementById('dcs-rpa-'  + idx); if (el) el.textContent = d.rpa    || '—';
+      el = document.getElementById('dcs-sb-'   + idx); if (el) el.textContent = d.sb_att || '—';
+      el = document.getElementById('dcs-kpct-' + idx); if (el) el.textContent = d['K%']  || '—';
+      el = document.getElementById('dcs-ppa-'  + idx); if (el) el.textContent = d['PPA'] || '—';
+      el = document.getElementById('dcs-hh-'   + idx); if (el) el.textContent = d['HH%'] || '—';
+    }
+
+    // Direction bar (rank-colored)
+    var dirEl = document.getElementById('dcs-dirbar-' + idx);
+    if (dirEl && (lPct + cPct + rPct) > 0) {
+      dirEl.innerHTML = buildDefDirBar(lPct, cPct, rPct);
+    }
+
+    // Chevron arrow
+    var arrowEl = document.getElementById('dcs-arrow-' + idx);
+    if (arrowEl) {
+      if      (shift === '⇐⇐⇐') arrowEl.innerHTML = chevronArrow(3, 'left');
+      else if (shift === '⇐⇐')  arrowEl.innerHTML = chevronArrow(2, 'left');
+      else if (shift === '⇐')   arrowEl.innerHTML = chevronArrow(1, 'left');
+      else if (shift === '⇒⇒⇒') arrowEl.innerHTML = chevronArrow(3, 'right');
+      else if (shift === '⇒⇒')  arrowEl.innerHTML = chevronArrow(2, 'right');
+      else if (shift === '⇒')   arrowEl.innerHTML = chevronArrow(1, 'right');
+      else arrowEl.innerHTML = '<span style="font-size:1.1rem;color:#aaa;">—</span>';
+    }
+
+    // Spray chart
+    var spray = document.getElementById('def-spray-' + idx);
+    if (spray && d && d.zones) {
+      spray.innerHTML = buildSprayChart(d.zones, 160, true);
+    }
+  })();
+  {% endfor %}
+}
+
+populateDefCards();
+</script>
+</body>
+</html>
